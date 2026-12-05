@@ -301,7 +301,7 @@ async function askAI(text){
  let sample=null;try{if(typeof claude!=='undefined'&&claude.use)sample=await claude.use('sample')}catch(e){}
  if(sample){const r=await sample(text,{cache:false});return r.text}
  let key='';try{key=localStorage.getItem('pse_apikey')||''}catch(e){}
- if(!key){key=(window.prompt('Fuera de claude.ai la IA necesita tu clave de API de Anthropic. Pegala acá (se guarda solo en este navegador):')||'').trim();if(!key)throw new Error('nokey');try{localStorage.setItem('pse_apikey',key)}catch(e){}}
+ if(!key){key=(window.prompt('Fuera de claude.ai la IA necesita tu clave de API de Anthropic. Pegala acá (se guarda solo en este navegador):')||'').trim();if(!key){const er=new Error('nokey');er.full=text;throw er}try{localStorage.setItem('pse_apikey',key)}catch(e){}}
  const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:800,messages:[{role:'user',content:text}]})});
  if(!res.ok){if(res.status===401)try{localStorage.removeItem('pse_apikey')}catch(e){}throw new Error('api'+res.status)}
  const j=await res.json();return(j.content||[]).map(c=>c.text||'').join('')}
@@ -315,7 +315,9 @@ async function aiWrite(t){
    :`Redactá en español rioplatense, en tono formal y profesional, una descripción del trabajo para incluir en un presupuesto${ctx}. Un solo párrafo de 2 a 4 oraciones, en tercera persona o forma impersonal, sin títulos, sin precios y sin inventar datos que no estén en la nota. Respondé solo con el texto.`;
   const out=await askAI(p+'\n\nNota breve: '+b);
   dst.value=out.trim();render();
- }catch(e){alert(e.message==='nokey'?'Sin la clave de API no se puede usar la IA fuera de claude.ai.':'No se pudo redactar. Probá de nuevo (si es una clave, revisá que sea correcta).')}
+ }catch(e){if(e.message==='nokey'){let ok=false;try{await navigator.clipboard.writeText(e.full);ok=true}catch(x){}
+   alert(ok?'Sin clave de API no puedo redactar acá, pero copié el pedido.\n\n1) Abrí una conversación en claude.ai y pegalo.\n2) Copiá la respuesta.\n3) Pegala en "Texto final" de esta página.':'Sin clave de API no puedo redactar acá. Usá el link de claude.ai, donde la IA funciona sin clave.')}
+  else alert('No se pudo redactar. Probá de nuevo (si usás clave de API, revisá que sea correcta).')}
  finally{btn.disabled=false;btn.textContent='✨ Redactar con IA'}
 }
 
