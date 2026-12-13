@@ -297,30 +297,18 @@ function fit(){const s=$('stage'),p=$('paper');p.style.transform='';s.style.heig
 function exportPDF(){recordNum();learnAll();const t=document.title;document.title='Presupuesto-'+($('num').value||nextNum())+($('cliente').value?'-'+$('cliente').value.trim().replace(/\s+/g,'_'):'');const p=$('paper');p.style.transform='';window.print();setTimeout(()=>{document.title=t;fit()},500)}
 function newBudget(){recordNum();learnAll();items=[{d:'',q:1,p:0}];$('num').value=nextNum();['cliente','obra','ctel','brief','formal','briefN'].forEach(k=>$(k).value='');$('desc').value=0;$('iva').value=0;renderItems();render()}
 
-async function askAI(text){
- let sample=null;try{if(typeof claude!=='undefined'&&claude.use)sample=await claude.use('sample')}catch(e){}
- if(sample){const r=await sample(text,{cache:false});return r.text}
- let key='';try{key=localStorage.getItem('pse_apikey')||''}catch(e){}
- if(!key){key=(window.prompt('Fuera de claude.ai la IA necesita tu clave de API de Anthropic. Pegala acá (se guarda solo en este navegador):')||'').trim();if(!key){const er=new Error('nokey');er.full=text;throw er}try{localStorage.setItem('pse_apikey',key)}catch(e){}}
- const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:800,messages:[{role:'user',content:text}]})});
- if(!res.ok){if(res.status===401)try{localStorage.removeItem('pse_apikey')}catch(e){}throw new Error('api'+res.status)}
- const j=await res.json();return(j.content||[]).map(c=>c.text||'').join('')}
-async function aiWrite(t){
- const N=t==='N',src=$(N?'briefN':'brief'),btn=$(N?'btnAIN':'btnAI'),dst=$(N?'notas':'formal');
+function aiWrite(t){
+ const N=t==='N',src=$(N?'briefN':'brief'),btn=$(N?'btnAIN':'btnAI');
  const b=src.value.trim();if(!b){src.focus();return}
- btn.disabled=true;btn.textContent='Redactando…';
- try{
-  const ctx=$('rubro').value?' de '+$('rubro').value:'';
-  const p=N?`Redactá en español rioplatense, en tono formal y profesional, las condiciones comerciales de un presupuesto${ctx}. Usá una lista breve de líneas, cada una empezando con "• ", sin títulos, y no inventes datos que no estén en la nota. Respondé solo con el texto.`
-   :`Redactá en español rioplatense, en tono formal y profesional, una descripción del trabajo para incluir en un presupuesto${ctx}. Un solo párrafo de 2 a 4 oraciones, en tercera persona o forma impersonal, sin títulos, sin precios y sin inventar datos que no estén en la nota. Respondé solo con el texto.`;
-  const out=await askAI(p+'\n\nNota breve: '+b);
-  dst.value=out.trim();render();
- }catch(e){if(e.message==='nokey'){let ok=false;try{await navigator.clipboard.writeText(e.full);ok=true}catch(x){}
-   alert(ok?'Sin clave de API no puedo redactar acá, pero copié el pedido.\n\n1) Abrí una conversación en claude.ai y pegalo.\n2) Copiá la respuesta.\n3) Pegala en "Texto final" de esta página.':'Sin clave de API no puedo redactar acá. Usá el link de claude.ai, donde la IA funciona sin clave.')}
-  else alert('No se pudo redactar. Probá de nuevo (si usás clave de API, revisá que sea correcta).')}
- finally{btn.disabled=false;btn.textContent='✨ Redactar con IA'}
+ const e=$('empresa').value.trim(),ctx=e?' de la empresa '+e:'';
+ const p=N?`Redactá en español rioplatense, en tono formal y profesional, las condiciones comerciales de un presupuesto${ctx}. Usá una lista breve de líneas, cada una empezando con "• ", sin títulos, y no inventes datos que no estén en la nota. Respondé solo con el texto.`
+  :`Redactá en español rioplatense, en tono formal y profesional, una descripción del trabajo para incluir en un presupuesto${ctx}. Un solo párrafo de 2 a 4 oraciones, en tercera persona o forma impersonal, sin títulos, sin precios y sin inventar datos que no estén en la nota. Respondé solo con el texto.`;
+ const full=p+'\n\nNota breve: '+b;
+ try{navigator.clipboard.writeText(full).catch(()=>{})}catch(x){}
+ window.open('https://claude.ai/new?q='+encodeURIComponent(full),'_blank');
+ btn.textContent='✓ Copiado. Pegá la respuesta en "Texto final"';
+ setTimeout(()=>{btn.textContent='✨ Redactar con IA'},7000)
 }
-
 $('firmaFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,500/im.width),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);firma=c.toDataURL('image/png');save();render()};im.src=r.result};r.readAsDataURL(f)};
 $('logo').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{logo=r.result;save();render()};r.readAsDataURL(f)};
 F.concat('brief','briefN').forEach(k=>$(k).addEventListener('input',()=>{if(PROFILE.includes(k))save();render()}));
