@@ -147,8 +147,8 @@ tr{break-inside:avoid}
   <label class="aiOnly" style="margin-top:0">Contame brevemente qué hay que hacer</label>
   <textarea class="aiOnly" id="brief" rows="3" placeholder="Ej: cambiar tablero viejo, agregar 3 tomas en cocina y cableado nuevo"></textarea>
   <button class="btn sm aiOnly" id="btnAI" style="margin-top:10px" onclick="aiWrite()">✨ Redactar con IA</button>
-  <label>Texto final (podés editarlo)</label>
-  <textarea id="formal" rows="6"></textarea>
+  <button class="btn ghost sm" style="margin-top:10px" onclick="pasteInto(\'formal\',this)">📋 Pegar</button>
+    <textarea id="formal" rows="6" style="margin-top:12px" placeholder="Pegá acá el texto que te devolvió Claude"></textarea>
  </div>
  <div class="card">
   <h2>Ítems</h2>
@@ -164,8 +164,8 @@ tr{break-inside:avoid}
   <label class="aiOnly" style="margin-top:0">Contame las condiciones (pago, plazos, garantía…)</label>
   <textarea class="aiOnly" id="briefN" rows="3" placeholder="Ej: 50% adelantado, resto al terminar, trabajo en 5 días, garantía 6 meses, materiales aparte"></textarea>
   <button class="btn sm aiOnly" id="btnAIN" style="margin-top:10px" onclick="aiWrite('N')">✨ Redactar con IA</button>
-  <label>Texto final (podés editarlo)</label>
-  <textarea id="notas" rows="5"></textarea>
+  <button class="btn ghost sm" style="margin-top:10px" onclick="pasteInto(\'notas\',this)">📋 Pegar</button>
+    <textarea id="notas" rows="5" style="margin-top:12px" placeholder="Pegá acá el texto que te devolvió Claude"></textarea>
  </div>
 </section>
 
@@ -306,9 +306,12 @@ function aiWrite(t){
  const full=p+'\n\nNota breve: '+b;
  try{navigator.clipboard.writeText(full).catch(()=>{})}catch(x){}
  window.open('https://claude.ai/new?q='+encodeURIComponent(full),'_blank');
- btn.textContent='✓ Copiado. Pegá la respuesta en "Texto final"';
+ btn.textContent='✓ Copiado. Pegá la respuesta en el recuadro de abajo';
  setTimeout(()=>{btn.textContent='✨ Redactar con IA'},7000)
 }
+async function pasteInto(id,btn){const el=$(id);let ok=false;
+ try{const t=(await navigator.clipboard.readText()).trim();if(t){el.value=t;render();ok=true}}catch(e){}
+ if(!ok)el.focus();btn.textContent=ok?'✓ Pegado':'Tocá el recuadro y pegá a mano';setTimeout(()=>{btn.textContent='📋 Pegar'},3500)}
 $('firmaFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,500/im.width),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);firma=c.toDataURL('image/png');save();render()};im.src=r.result};r.readAsDataURL(f)};
 $('logo').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{logo=r.result;save();render()};r.readAsDataURL(f)};
 F.concat('brief','briefN').forEach(k=>$(k).addEventListener('input',()=>{if(PROFILE.includes(k))save();render()}));
