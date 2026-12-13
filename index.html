@@ -311,7 +311,7 @@ function aiWrite(t){
 }
 async function pasteInto(id,btn){const el=$(id);let ok=false;
  try{const t=(await navigator.clipboard.readText()).trim();if(t){el.value=t;render();ok=true}}catch(e){}
- if(!ok)el.focus();btn.textContent=ok?'✓ Pegado':'Tocá el recuadro y pegá a mano';setTimeout(()=>{btn.textContent='📋 Pegar'},3500)}
+ if(!ok){el.focus();el.select()}btn.textContent=ok?'✓ Pegado':'Recuadro listo: apretá Ctrl+V (Cmd+V en Mac)';setTimeout(()=>{btn.textContent='📋 Pegar'},6000)}
 $('firmaFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,500/im.width),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);firma=c.toDataURL('image/png');save();render()};im.src=r.result};r.readAsDataURL(f)};
 $('logo').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{logo=r.result;save();render()};r.readAsDataURL(f)};
 F.concat('brief','briefN').forEach(k=>$(k).addEventListener('input',()=>{if(PROFILE.includes(k))save();render()}));
