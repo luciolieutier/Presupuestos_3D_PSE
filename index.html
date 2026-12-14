@@ -115,6 +115,7 @@ tr{break-inside:avoid}
     <button onclick="exportPDF();toggleExp()">📄 Presupuesto en PDF</button>
     <button onclick="exportIndex(this)">🌐 Descargar index.html (con mis datos)</button>
     <button onclick="copyIndex(this)">📋 Copiar index.html como texto</button>
+    <textarea id="dataTxt" rows="4" readonly style="display:none;width:calc(100% - 20px);margin:0 10px 10px;font-size:11px"></textarea>
     <div class="mh">Si la descarga no arranca (por ejemplo dentro de claude.ai), usá "Copiar como texto".</div>
    </div></div>
  </div>
@@ -177,16 +178,6 @@ tr{break-inside:avoid}
   <button class="btn sm aiOnly" id="btnAIN" style="margin-top:10px" onclick="aiWrite('N')">✨ Redactar con IA</button>
   <button class="btn ghost sm" style="margin-top:10px" onclick="pasteInto(\'notas\',this)">📋 Pegar</button>
     <textarea id="notas" rows="5" style="margin-top:12px" placeholder="Pegá acá el texto que te devolvió Claude"></textarea>
- </div>
-<div class="card">
-  <h2>Guardar mis datos en la página</h2>
-  <p class="hint" style="margin:0 0 12px">Tocá "Exportar index.html": se descarga la página tal cual está ahora, con los datos de ambas empresas, logos, firmas, ítems y clientes ya incluidos. Subila a GitHub reemplazando el index.html y desde cualquier navegador o celular vas a verlos cargados.</p>
-  <div style="display:flex;gap:8px;flex-wrap:wrap">
-   <button class="btn sm" onclick="exportIndex(this)">⬇ Exportar index.html</button>
-   <button class="btn ghost sm" onclick="copyIndex(this)">📋 Copiar index.html como texto</button>
-  </div>
-  <p class="hint">Si tu navegador no deja descargar (por ejemplo dentro de claude.ai), usá "Copiar como texto" y pegalo completo en el index.html de GitHub (lápiz de editar).</p>
-  <textarea id="dataTxt" rows="4" readonly style="display:none;margin-top:10px;font-size:11px"></textarea>
  </div>
 </section>
 
